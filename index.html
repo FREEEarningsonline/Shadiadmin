@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Admin - ShadiMatch Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --admin-bg: #1a1c23; --pink: #ff2e63; --blue: #0095f6; --green: #2ecc71; --light: #f4f7f6; --gold: #ffd700; }
+        body { font-family: 'Poppins', sans-serif; background: var(--light); margin: 0; padding-bottom: 50px; }
+        header { background: var(--admin-bg); color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        
+        .container { padding: 15px; max-width: 1000px; margin: auto; }
+        .tab-menu { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+        .tab-btn { padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer; background: #ddd; font-weight: 600; white-space: nowrap; font-size: 12px; }
+        .tab-btn.active { background: var(--pink); color: white; }
+
+        .panel { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .hidden { display: none; }
+
+        .form-section-title { font-size: 15px; font-weight: 600; color: var(--pink); margin-top: 20px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; background: #fafafa; box-sizing: border-box; }
+        label { font-size: 11px; font-weight: bold; color: #555; display: block; margin-top: 10px; }
+        .required { color: red; }
+
+        .btn { padding: 14px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px; color: white; transition: 0.3s; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 13px; }
+        th { background: #f8f9fa; }
+        .user-thumb { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+
+        /* Chat UI */
+        .chat-container { border: 1px solid #ddd; border-radius: 12px; margin-bottom: 20px; background: #fff; overflow: hidden; }
+        .chat-head { background: #eee; padding: 10px; font-size: 12px; font-weight: bold; }
+        .chat-msgs { height: 200px; overflow-y: auto; padding: 10px; background: #e5ddd5; display: flex; flex-direction: column; }
+        .msg { padding: 8px 12px; border-radius: 10px; margin-bottom: 5px; font-size: 13px; max-width: 85%; }
+        .msg.admin { background: #dcf8c6; align-self: flex-end; border: 1px solid #25D366; }
+        .msg.user { background: #fff; align-self: flex-start; }
+        .chat-reply { display: flex; padding: 10px; background: #f0f0f0; }
+        .chat-reply input { margin: 0; border-radius: 20px 0 0 20px; border-right: none; }
+        .chat-reply button { margin: 0; width: 60px; border-radius: 0 20px 20px 0; background: var(--pink); }
+
+        .req-box { background: #fffaf0; border: 1px solid var(--gold); padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div><i class="fas fa-user-shield"></i> <b>TEST ADMIN PANEL</b></div>
+        <div style="font-size: 10px; background: var(--green); padding: 2px 10px; border-radius: 20px;">Ready for Testing</div>
+    </header>
+
+    <div class="container">
+        <div class="tab-menu">
+            <button class="tab-btn active" onclick="switchTab('manage')">All Profiles</button>
+            <button class="tab-btn" onclick="switchTab('add')">Add Profile (Template)</button>
+            <button class="tab-btn" onclick="switchTab('adminRequests')">Requests (My Profiles)</button>
+            <button class="tab-btn" onclick="switchTab('chats')">Monitor & Reply Chats</button>
+        </div>
+
+        <!-- TAB 1: ALL PROFILES -->
+        <div id="manageTab" class="panel">
+            <h3>Manage Database</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead><tr><th>User</th><th>Location</th><th>Verified</th><th>Action</th></tr></thead>
+                    <tbody id="userList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: ADD PROFILE (DETAILED TEMPLATE) -->
+        <div id="addTab" class="panel hidden">
+            <h3>Create New Profile</h3>
+            <p style="font-size: 11px; color: #777;">* indicates Mandatory fields.</p>
+            
+            <div class="form-section-title">Basic Information</div>
+            <label>Full Name <span class="required">*</span></label>
+            <input type="text" id="addName" placeholder="e.g. NC">
+            
+            <label>Gender <span class="required">*</span></label>
+            <select id="addGender" onchange="toggleHijab()">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+            
+            <div id="hijabSection" class="hidden">
+                <label>Hijabi / Non Hijabi</label>
+                <select id="addHijabi"><option value="Non Hijabi">Non Hijabi</option><option value="Hijabi">Hijabi</option></select>
+            </div>
+
+            <label>Age <span class="required">*</span></label>
+            <input type="number" id="addAge" placeholder="e.g. 33">
+
+            <label>Location (Current Residence) <span class="required">*</span></label>
+            <input type="text" id="addCity" placeholder="e.g. Los Angeles">
+
+            <label>Profile Picture <span class="required">*</span></label>
+            <input type="file" id="addFile" accept="image/*">
+
+            <div class="form-section-title">Professional & Status (Optional)</div>
+            <input type="text" id="addHeight" placeholder="Height (e.g. 5 feet)">
+            <input type="text" id="addRelocate" placeholder="Willing to Relocate? (e.g. to New York)">
+            <input type="text" id="addEdu" placeholder="Education (e.g. BS in LAW)">
+            <input type="text" id="addProf" placeholder="Profession (e.g. Lawyer)">
+            <input type="text" id="addLegal" placeholder="Legal Status (e.g. US Citizen)">
+            <input type="text" id="addMarital" placeholder="Marital Status (e.g. Never Married)">
+            <input type="text" id="addEthnicity" placeholder="Ethnicity (e.g. Indian American)">
+            <textarea id="addFamily" placeholder="Family Details (e.g. Father owns business...)"></textarea>
+            <input type="text" id="addLang" placeholder="Languages (e.g. Urdu and English)">
+            <input type="text" id="addHobbies" placeholder="Hobbies (e.g. Reading and Travel)">
+
+            <div class="form-section-title">Looking For (Partner Preferences)</div>
+            <input type="text" id="prefAge" placeholder="Age Range (e.g. 33 plus)">
+            <input type="text" id="prefHeight" placeholder="Pref Height (e.g. above 5ft 5in)">
+            <input type="text" id="prefResidence" placeholder="Pref Residence (e.g. Los Angeles or New York)">
+            <input type="text" id="prefEdu" placeholder="Pref Education (e.g. BS Degree)">
+            <input type="text" id="prefSect" placeholder="Religious Sect (e.g. Sunni)">
+            <input type="text" id="prefEthnicity" placeholder="Pref Ethnicity (e.g. Any)">
+
+            <button class="btn" style="background:var(--green)" id="createBtn" onclick="adminCreateProfile()">Publish Verified Profile</button>
+        </div>
+
+        <!-- TAB 3: ADMIN REQUESTS -->
+        <div id="adminRequestsTab" class="panel hidden">
+            <h3>Manage Heart Requests</h3>
+            <div id="adminRequestList"></div>
+        </div>
+
+        <!-- TAB 4: GLOBAL CHATS -->
+        <div id="chatsTab" class="panel hidden">
+            <h3>Monitor Conversations</h3>
+            <div id="chatLogs"></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDR2OugzoVNnKN6OUKsPxC9ajldlhanteE",
+            authDomain: "tournament-af6dd.firebaseapp.com",
+            projectId: "tournament-af6dd",
+            storageBucket: "tournament-af6dd.firebasestorage.app",
+            messagingSenderId: "726964405659",
+            appId: "1:726964405659:web:d03f72c2d6f8721bc98d3e"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Auto-login logic (Data loads immediately)
+        window.onload = () => { loadManageUsers(); };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.remove('hidden');
+            event.currentTarget.classList.add('active');
+            if(tab === 'chats') loadGlobalChats();
+            if(tab === 'adminRequests') loadAdminRequests();
+        }
+
+        function toggleHijab() {
+            const gender = document.getElementById('addGender').value;
+            document.getElementById('hijabSection').className = (gender === 'Female') ? "block" : "hidden";
+        }
+
+        const toBase64 = f => new Promise(res => { const r = new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f); });
+
+        // --- CREATE PROFILE ---
+        async function adminCreateProfile() {
+            const name = document.getElementById('addName').value;
+            const age = document.getElementById('addAge').value;
+            const city = document.getElementById('addCity').value;
+            const file = document.getElementById('addFile').files[0];
+
+            if(!name || !age || !city || !file) return alert("Please fill Mandatory Fields: Name, Age, Location, and Photo!");
+
+            const btn = document.getElementById('createBtn');
+            btn.innerText = "Publishing..."; btn.disabled = true;
+
+            const img = await toBase64(file);
+            const uid = "ADMIN_USR_" + Date.now();
+            
+            const data = {
+                uid: uid,
+                name: name,
+                age: age,
+                city: city,
+                gender: document.getElementById('addGender').value,
+                hijabiStatus: document.getElementById('addHijabi').value || "",
+                height: document.getElementById('addHeight').value || "",
+                relocate: document.getElementById('addRelocate').value || "",
+                eduLevel: document.getElementById('addEdu').value || "",
+                profession: document.getElementById('addProf').value || "",
+                legalStatus: document.getElementById('addLegal').value || "",
+                marital: document.getElementById('addMarital').value || "",
+                ethnicity: document.getElementById('addEthnicity').value || "",
+                family: document.getElementById('addFamily').value || "",
+                lang: document.getElementById('addLang').value || "",
+                hobbies: document.getElementById('addHobbies').value || "",
+                // Preferences
+                prefAge: document.getElementById('prefAge').value || "",
+                prefHeight: document.getElementById('prefHeight').value || "",
+                prefResidence: document.getElementById('prefResidence').value || "",
+                prefEdu: document.getElementById('prefEdu').value || "",
+                prefSect: document.getElementById('prefSect').value || "",
+                prefEthnicity: document.getElementById('prefEthnicity').value || "",
+                
+                image: img,
+                isVerified: true,
+                adminCreated: true
+            };
+
+            db.ref('profiles').push(data).then(() => { alert("Profile Published with Blue Tick!"); location.reload(); });
+        }
+
+        function loadManageUsers() {
+            db.ref('profiles').on('value', snap => {
+                const list = document.getElementById('userList'); list.innerHTML = "";
+                snap.forEach(child => {
+                    const u = child.val(); const k = child.key;
+                    list.innerHTML += `<tr>
+                        <td><img src="${u.image}" class="user-thumb"> <b>${u.name}</b></td>
+                        <td>${u.city}</td>
+                        <td>${u.isVerified ? '✅' : '❌'}</td>
+                        <td><button onclick="db.ref('profiles/${k}').remove()" style="color:red;border:none;background:none;cursor:pointer;"><i class="fas fa-trash"></i></button></td>
+                    </tr>`;
+                });
+            });
+        }
+
+        function loadAdminRequests() {
+            const list = document.getElementById('adminRequestList'); list.innerHTML = "Checking...";
+            db.ref('profiles').orderByChild('adminCreated').equalTo(true).once('value', pSnap => {
+                list.innerHTML = "";
+                pSnap.forEach(profile => {
+                    const p = profile.val();
+                    db.ref('requests/' + p.uid).on('value', rSnap => {
+                        rSnap.forEach(req => {
+                            const r = req.val(); const rKey = req.key;
+                            if(r.status === 'pending') {
+                                list.innerHTML += `<div class="req-box">
+                                    <b>Match Interest for: ${p.name}</b><br>
+                                    From: ${r.fromEmail}<br>
+                                    <button class="btn" style="background:var(--green);width:auto;padding:5px 20px;" onclick="acceptReq('${p.uid}', '${rKey}')">Accept & Open Chat</button>
+                                </div>`;
+                            }
+                        });
+                    });
+                });
+            });
+        }
+        function acceptReq(uid, k) { db.ref('requests/'+uid+'/'+k).update({status: 'approved'}); alert("Accepted!"); }
+
+        function loadGlobalChats() {
+            const box = document.getElementById('chatLogs');
+            db.ref('chats').on('value', snap => {
+                box.innerHTML = "";
+                snap.forEach(chat => {
+                    const chatId = chat.key;
+                    let html = `<div class="chat-container"><div class="chat-head">Conversation: ${chatId}</div><div class="chat-msgs" id="m_${chatId}">`;
+                    chat.forEach(msg => {
+                        const m = msg.val();
+                        html += `<div class="msg ${m.sender === 'ADMIN' ? 'admin' : 'user'}"><b>${m.sender}:</b> ${m.text}</div>`;
+                    });
+                    html += `</div><div class="chat-reply"><input type="text" id="i_${chatId}" placeholder="Reply..."><button onclick="adminReply('${chatId}')"><i class="fas fa-paper-plane"></i></button></div></div>`;
+                    box.innerHTML += html;
+                });
+            });
+        }
+
+        function adminReply(cid) {
+            const input = document.getElementById('i_' + cid);
+            if(!input.value.trim()) return;
+            db.ref('chats/' + cid).push({ sender: 'ADMIN', text: input.value, timestamp: Date.now() });
+            input.value = "";
+        }
+    </script>
+</body>
+</html>
